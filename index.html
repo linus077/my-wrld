@@ -316,7 +316,7 @@ function render(){
   ({albums:vAlbums,album:vAlbum,playlists:vPlaylists,playlist:vPlaylist,songs:vSongs,favs:vFavs})[view.t](m);
   updateNow();
 }
-const noteHTML='<p class="note">Deine Songs werden nur in diesem Browser auf diesem Gerät gespeichert und nirgendwo hochgeladen.</p>';
+const noteHTML='<p class="note">Deine Songs werden nur in diesem Browser auf diesem Gerät gespeichert und nirgendwo hochgeladen. · Version 4</p>';
 const albumBtn=()=>`<button class="pill ghost" data-act="newalbum">${ico('plus')}Neues Album</button>`;
 function rows(list,o={}){
   listIds=list.map(s=>s.id);
