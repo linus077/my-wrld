@@ -16,7 +16,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
 :root,:root[data-theme]{color-scheme:dark;--bg:#070609;--card:rgb(255 255 255/.06);--solid:#141117;--ink:#f6f1f5;--mute:#a99caa;--line:rgb(255 255 255/.11);--acc:#ff4fa3;--acc2:#ffa6d2;--glass:blur(22px) saturate(170%)}
-.lights{position:fixed;top:-120px;bottom:-120px;left:0;right:0;z-index:-1;overflow:hidden;background:var(--bg);pointer-events:none}
+.lights{position:fixed;inset:0;z-index:-1;overflow:hidden;background:var(--bg);pointer-events:none}
 .lights i{position:absolute;width:70vmax;height:70vmax;border-radius:50%;opacity:.5;will-change:transform;background:radial-gradient(circle,var(--c) 0%,transparent 62%)}
 .lights i:nth-child(1){--c:#ff4fa3;left:-25vmax;top:-30vmax;animation:l1 24s ease-in-out infinite alternate}
 .lights i:nth-child(2){--c:#e01ccf;right:-30vmax;top:10vh;animation:l2 30s ease-in-out infinite alternate}
@@ -30,8 +30,10 @@
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html{background:#0a0610;overscroll-behavior:none;-webkit-text-size-adjust:100%;touch-action:pan-x pan-y}
-body{min-height:100dvh;touch-action:pan-x pan-y;overscroll-behavior:none}
-body{margin:0;background:transparent;color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:110px}
+html,body{height:100%}
+body{touch-action:pan-x pan-y;overscroll-behavior:none}
+body{margin:0;background:transparent;color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow:hidden;height:100%;position:fixed;inset:0}
+#app{position:fixed;inset:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-bottom:calc(120px + env(safe-area-inset-bottom))}
 h1,h2,h3{font-family:Archivo,Inter,sans-serif;font-weight:800;line-height:1.05}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-width:44px;min-height:44px;border-radius:999px}
 input{font:16px Inter,sans-serif;color:var(--ink);background:rgb(255 255 255/.07);border:1px solid var(--line);border-radius:12px;padding:10px 14px;min-height:44px;width:100%}
@@ -57,6 +59,7 @@ nav{display:flex;gap:8px;overflow-x:auto;padding-bottom:18px;scrollbar-width:non
 nav button{padding:0 16px;border:1px solid var(--line);background:var(--card);-webkit-backdrop-filter:var(--glass);backdrop-filter:var(--glass);font-weight:600;font-size:15px;flex:none}
 nav button[aria-pressed=true]{background:var(--acc);color:#fff;border-color:var(--acc);box-shadow:0 4px 16px rgb(255 79 163/.4)}
 </style>
+<div id="app">
 <header class="wrap">
   <h1>My WRLD</h1>
   <label class="pill" for="file" tabindex="0" id="addLbl"><svg viewBox="0 0 24 24"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/></svg>Songs</label>
@@ -111,6 +114,7 @@ ul{list-style:none;margin:0;padding:0}
 #q{margin-bottom:8px;border-radius:999px}
 </style>
 <main class="wrap" id="main"></main>
+</div>
 
 <style>
 .mini{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));background:rgb(20 16 22/.6);-webkit-backdrop-filter:var(--glass);backdrop-filter:var(--glass);border:1px solid var(--line);border-radius:16px;padding:6px 6px 6px 8px;display:grid;grid-template-columns:44px minmax(0,1fr) auto auto;gap:10px;align-items:center;box-shadow:inset 0 1px 0 rgb(255 255 255/.14),0 10px 30px rgb(0 0 0/.5);max-width:1084px;margin:auto;overflow:hidden}
@@ -301,7 +305,7 @@ function plArt(p){
 }
 
 /* ---------- Ansichten ---------- */
-function go(v){view=v;query='';render();window.scrollTo({top:0})}
+function go(v){view=v;query='';render();document.getElementById('app').scrollTo({top:0})}
 function render(){
   document.querySelectorAll('#tabs button').forEach(b=>{const t=b.dataset.tab;b.setAttribute('aria-pressed',view.t===t||(view.t==='album'&&t==='albums')||(view.t==='playlist'&&t==='playlists'))});
   const m=$('#main');
