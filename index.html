@@ -71,8 +71,9 @@ header h1{font-size:30px;margin:0;flex:1}
 <div id="app">
 <header class="wrap">
   <h1>My WRLD</h1>
-  <label class="pill" for="file" tabindex="0" id="addLbl"><svg viewBox="0 0 24 24"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/></svg>Songs</label>
-  <input id="file" class="hid" type="file" multiple accept="audio/*,.mp3,.m4a,.aac,.wav,.flac,.aif,.aiff,.ogg">
+  <button class="pill" id="addBtn"><svg viewBox="0 0 24 24"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/></svg>Songs</button>
+  <input id="file" class="hid" type="file" multiple accept=".mp3,.m4a,.aac,.wav,.flac,.aif,.aiff,.ogg">
+  <input id="folder" class="hid" type="file" multiple webkitdirectory>
 </header>
 
 <style>
@@ -260,6 +261,7 @@ function tagInfo(t){
   const aa=tv(t,'TPE2','aART');
   return{title:t.title||'',artist:t.artist||'',album:t.album||'',albumArtist:typeof aa==='string'?aa:'',year:String(t.year||'').slice(0,4),track:n(t.track),disc:n(tv(t,'TPOS','disk'))||1,cover};
 }
+function folderOf(f){const p=(f.webkitRelativePath||'').split('/');return p.length>2?p[p.length-2]:''}
 function fromName(n){const b=n.replace(/\.[^.]+$/,'').replace(/_/g,' ').trim();const m=b.match(/^(.+?)\s+-\s+(.+)$/);const tn=b.match(/^(\d{1,3})[\s.-]+/);return m?{artist:m[1].replace(/^\d+[\s.-]*/,''),title:m[2],track:tn?+tn[1]:0}:{artist:'',title:b.replace(/^\d+[\s.-]+/,''),track:tn?+tn[1]:0}}
 function getDur(b){return new Promise(r=>{let ok=0;const a=new Audio(),u=URL.createObjectURL(b);const done=d=>{if(ok++)return;URL.revokeObjectURL(u);a.removeAttribute('src');r(isFinite(d)?d:0)};a.preload='metadata';a.onloadedmetadata=()=>done(a.duration);a.onerror=()=>done(0);setTimeout(()=>done(0),4000);a.src=u})}
 
@@ -272,7 +274,7 @@ async function addFiles(files,ov){
     if(songs.some(s=>s.name===f.name&&s.size===f.size)){const ex=songs.find(s=>s.name===f.name&&s.size===f.size);if(ov){Object.assign(ex,ov);put(ex)}added.push(ex);continue}
     const t=tagInfo(await readTags(f)),fb=fromName(f.name);
     const s={id:uid(),name:f.name,size:f.size,blob:f,fav:false,added:Date.now(),dur:0,
-      title:t.title||fb.title,artist:t.artist||fb.artist||'Unbekannt',album:t.album,albumArtist:t.albumArtist,year:t.year,track:t.track||fb.track,disc:t.disc,cover:t.cover};
+      title:t.title||fb.title,artist:t.artist||fb.artist||'Unbekannt',album:t.album||folderOf(f),albumArtist:t.albumArtist,year:t.year,track:t.track||fb.track,disc:t.disc,cover:t.cover};
     if(ov){Object.assign(s,ov);if(!s.track)s.track=i+1;if(ov.albumArtist&&s.artist==='Unbekannt')s.artist=ov.albumArtist}
     songs.push(s);added.push(s);
     if(!(await put(s)))failed++;
@@ -326,13 +328,13 @@ function render(){
   document.querySelectorAll('#tabs button').forEach(b=>{const t=b.dataset.tab;b.setAttribute('aria-pressed',view.t===t||(view.t==='album'&&t==='albums')||(view.t==='playlist'&&t==='playlists'))});
   const m=$('#main');
   if(!songs.length&&view.t!=='playlists'){m.innerHTML=`<div class="empty"><h3>So kommt deine Musik rein</h3><ol>
-    <li>Tippe oben auf <b>Songs</b> (oder unter Alben auf <b>Neues Album</b>).</li><li>Wähle <b>Durchsuchen</b> → <b>iCloud Drive</b>.</li>
-    <li>Öffne deinen Musikordner, tippe auf <b>Auswählen</b> und markiere die Songs.</li>
+    <li>Tippe oben auf <b>+ Songs</b> → <b>Ganzen Ordner</b>.</li><li>Navigiere zu <b>iCloud Drive</b> und wähle deinen Musikordner – alle Songs darin werden importiert.</li>
+    <li>Einzelne Dateien gehen über <b>Einzelne Songs</b>; wenn nur „Zuletzt verwendet“ erscheint, tippe unten auf <b>Durchsuchen</b>.</li>
     <li>Titel, Interpret, Album, Tracknummer und Cover werden aus den Dateien gelesen – Songs vom selben Album landen automatisch zusammen.</li></ol></div>${albumBtn()}${noteHTML}`;return}
   ({albums:vAlbums,album:vAlbum,playlists:vPlaylists,playlist:vPlaylist,songs:vSongs,favs:vFavs})[view.t](m);
   updateNow();
 }
-const noteHTML='<p class="note">Deine Songs werden nur in diesem Browser auf diesem Gerät gespeichert und nirgendwo hochgeladen. · Version 8</p>';
+const noteHTML='<p class="note">Deine Songs werden nur in diesem Browser auf diesem Gerät gespeichert und nirgendwo hochgeladen. · Version 9</p>';
 const albumBtn=()=>`<button class="pill ghost" data-act="newalbum">${ico('plus')}Neues Album</button>`;
 function rows(list,o={}){
   listIds=list.map(s=>s.id);
@@ -497,7 +499,7 @@ function albumForm(a){
   <label class="fld">Interpret<input name="artist" value="${esc(a?(a.artist==='Verschiedene Interpreten'?'':a.artist):'')}" placeholder="z. B. dein Künstlername"></label>
   <label class="fld">Jahr<input name="year" inputmode="numeric" value="${esc(a?a.year:'')}" maxlength="4"></label>
   <div class="fld">Cover<label class="filelbl">${ico('img')}<span id="cvn">${a&&albumCover(a)?'Cover ersetzen …':'Bild auswählen …'}</span><input class="hid" type="file" name="cover" accept="image/*"></label></div>
-  ${isNew?`<div class="fld">Songs (in Track-Reihenfolge nach Dateiname)<label class="filelbl">${ico('note')}<span id="sgn">Audiodateien auswählen …</span><input class="hid" type="file" name="files" multiple accept="audio/*,.mp3,.m4a,.aac,.wav,.flac,.aif,.aiff,.ogg"></label></div>`:''}
+  ${isNew?`<div class="fld">Songs (in Track-Reihenfolge nach Dateiname)<label class="filelbl">${ico('note')}<span id="sgn">Audiodateien auswählen …</span><input class="hid" type="file" name="files" multiple accept=".mp3,.m4a,.aac,.wav,.flac,.aif,.aiff,.ogg"></label></div>`:''}
   <div class="btns"><button type="button" class="btn sec" data-close>Abbrechen</button><button class="btn">${isNew?'Album anlegen':'Speichern'}</button></div></form>`,b=>{
     const f=b.querySelector('#f');
     f.cover.onchange=()=>{b.querySelector('#cvn').textContent=f.cover.files[0]?f.cover.files[0].name:'Bild auswählen …'};
@@ -537,8 +539,9 @@ $('#main').addEventListener('click',e=>{
   if(a==='newpl')newPlaylist();
   if(a==='plmenu')plMenu(playlists.find(p=>p.id===view.p));
 });
-$('#file').addEventListener('change',e=>{addFiles(e.target.files);e.target.value=''});
-$('#addLbl').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('#file').click()}});
+$('#file').addEventListener('change',e=>{closeSheet();addFiles(e.target.files);e.target.value=''});
+$('#folder').addEventListener('change',e=>{closeSheet();addFiles(e.target.files);e.target.value=''});
+$('#addBtn').onclick=()=>sheet(`<h3>Musik hinzufügen</h3><label class="mi" for="folder" style="cursor:pointer">${ico('album')}<span style="flex:1">Ganzen Ordner<span class="sub" style="display:block;white-space:normal">Durch deine iCloud-Ordner navigieren und einen Ordner komplett importieren</span></span></label><label class="mi" for="file" style="cursor:pointer">${ico('note')}<span style="flex:1">Einzelne Songs<span class="sub" style="display:block;white-space:normal">Bestimmte Dateien auswählen</span></span></label>`);
 document.addEventListener('dragover',e=>e.preventDefault());
 document.addEventListener('drop',e=>{e.preventDefault();if(e.dataTransfer.files.length)addFiles(e.dataTransfer.files)});
 
