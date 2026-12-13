@@ -8,7 +8,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="My WRLD">
 <link rel="icon" href="logo.png">
 <title>My WRLD</title>
@@ -16,7 +16,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
 :root,:root[data-theme]{color-scheme:dark;--bg:#070609;--card:rgb(255 255 255/.06);--solid:#141117;--ink:#f6f1f5;--mute:#a99caa;--line:rgb(255 255 255/.11);--acc:#ff4fa3;--acc2:#ffa6d2;--glass:blur(22px) saturate(170%)}
-.lights{position:fixed;inset:0;z-index:-1;overflow:hidden;background:var(--bg);pointer-events:none}
+.lights{position:fixed;top:0;left:0;right:0;height:max(100%,100lvh);z-index:-1;overflow:hidden;background:var(--bg);pointer-events:none}
 .lights i{position:absolute;width:70vmax;height:70vmax;border-radius:50%;opacity:.5;will-change:transform;background:radial-gradient(circle,var(--c) 0%,transparent 62%)}
 .lights i:nth-child(1){--c:#ff4fa3;left:-25vmax;top:-30vmax;animation:l1 24s ease-in-out infinite alternate}
 .lights i:nth-child(2){--c:#e01ccf;right:-30vmax;top:10vh;animation:l2 30s ease-in-out infinite alternate}
@@ -29,7 +29,7 @@
 .glass{background:var(--card);-webkit-backdrop-filter:var(--glass);backdrop-filter:var(--glass);border:1px solid var(--line);box-shadow:inset 0 1px 0 rgb(255 255 255/.12)}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-html{background:#0a0610;overscroll-behavior:none;-webkit-text-size-adjust:100%;touch-action:pan-x pan-y}
+html{background:#1a0b22;overscroll-behavior:none;-webkit-text-size-adjust:100%;touch-action:pan-x pan-y}
 html,body{height:100%}
 body{touch-action:pan-x pan-y;overscroll-behavior:none}
 body{margin:0;background:transparent;color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow:hidden;height:100%;position:fixed;inset:0}
@@ -48,14 +48,14 @@ svg{width:24px;height:24px;fill:currentColor;display:block;flex:none}
 <div class="lights" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 
 <style>
-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:calc(22px + var(--sat,env(safe-area-inset-top)));padding-bottom:22px}
+header.wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:calc(22px + var(--sat,env(safe-area-inset-top)));padding-bottom:22px}
 header h1{font-size:30px;margin:0;flex:1}
 .logo{width:48px;height:48px;border-radius:12px;box-shadow:0 0 0 1px var(--line),0 6px 20px rgb(255 79 163/.35);flex:none}
 .pill{background:var(--acc);box-shadow:0 6px 20px rgb(255 79 163/.35);color:#fff;font-weight:600;padding:0 18px;display:inline-flex;align-items:center;gap:6px;border-radius:999px;min-height:44px;cursor:pointer;white-space:nowrap}
 .pill svg{width:20px;height:20px}
 .pill.ghost{background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:inset 0 1px 0 rgb(255 255 255/.12);-webkit-backdrop-filter:var(--glass);backdrop-filter:var(--glass)}
 .hid{position:absolute;opacity:0;width:1px;height:1px}
-nav{display:flex;gap:8px;overflow-x:auto;padding-bottom:18px;scrollbar-width:none}
+nav.wrap{display:flex;gap:8px;overflow-x:auto;padding-top:4px;padding-bottom:20px;scrollbar-width:none}
 nav button{padding:0 16px;border:1px solid var(--line);background:var(--card);-webkit-backdrop-filter:var(--glass);backdrop-filter:var(--glass);font-weight:600;font-size:15px;flex:none}
 nav button[aria-pressed=true]{background:var(--acc);color:#fff;border-color:var(--acc);box-shadow:0 4px 16px rgb(255 79 163/.4)}
 </style>
@@ -66,6 +66,7 @@ nav button[aria-pressed=true]{background:var(--acc);color:#fff;border-color:var(
   document.body.appendChild(p);var cs=getComputedStyle(p),t=parseFloat(cs.paddingTop)||0,b=parseFloat(cs.paddingBottom)||0;p.remove();
   var sa=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
   var full=Math.abs(window.innerHeight-screen.height)<2||Math.abs(window.innerHeight-screen.width)<2;
+  var gap=screen.height-window.innerHeight;if(sa&&!full&&t<20&&gap>20&&gap<80){t=gap}
   if(sa&&full){var notch=screen.height>=812;if(t<20)t=notch?(screen.height>=852?59:47):20;if(b<10&&notch)b=34}
   var r=document.documentElement.style;r.setProperty('--sat',t+'px');r.setProperty('--sab',b+'px');
 }catch(e){}})();
@@ -327,7 +328,7 @@ function render(){
   ({albums:vAlbums,album:vAlbum,playlists:vPlaylists,playlist:vPlaylist,songs:vSongs,favs:vFavs})[view.t](m);
   updateNow();
 }
-const noteHTML='<p class="note">Deine Songs werden nur in diesem Browser auf diesem Gerät gespeichert und nirgendwo hochgeladen. · Version 6</p>';
+const noteHTML='<p class="note">Deine Songs werden nur in diesem Browser auf diesem Gerät gespeichert und nirgendwo hochgeladen. · Version 7</p>';
 const albumBtn=()=>`<button class="pill ghost" data-act="newalbum">${ico('plus')}Neues Album</button>`;
 function rows(list,o={}){
   listIds=list.map(s=>s.id);
