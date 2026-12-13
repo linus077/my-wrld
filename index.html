@@ -33,7 +33,7 @@ html{background:#0a0610;overscroll-behavior:none;-webkit-text-size-adjust:100%;t
 html,body{height:100%}
 body{touch-action:pan-x pan-y;overscroll-behavior:none}
 body{margin:0;background:transparent;color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow:hidden;height:100%;position:fixed;inset:0}
-#app{position:fixed;inset:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-bottom:calc(120px + env(safe-area-inset-bottom))}
+#app{position:fixed;inset:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-bottom:calc(120px + var(--sab,env(safe-area-inset-bottom)))}
 h1,h2,h3{font-family:Archivo,Inter,sans-serif;font-weight:800;line-height:1.05}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-width:44px;min-height:44px;border-radius:999px}
 input{font:16px Inter,sans-serif;color:var(--ink);background:rgb(255 255 255/.07);border:1px solid var(--line);border-radius:12px;padding:10px 14px;min-height:44px;width:100%}
@@ -48,7 +48,7 @@ svg{width:24px;height:24px;fill:currentColor;display:block;flex:none}
 <div class="lights" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 
 <style>
-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:calc(22px + env(safe-area-inset-top));padding-bottom:22px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:calc(22px + var(--sat,env(safe-area-inset-top)));padding-bottom:22px}
 header h1{font-size:30px;margin:0;flex:1}
 .logo{width:48px;height:48px;border-radius:12px;box-shadow:0 0 0 1px var(--line),0 6px 20px rgb(255 79 163/.35);flex:none}
 .pill{background:var(--acc);box-shadow:0 6px 20px rgb(255 79 163/.35);color:#fff;font-weight:600;padding:0 18px;display:inline-flex;align-items:center;gap:6px;border-radius:999px;min-height:44px;cursor:pointer;white-space:nowrap}
@@ -59,6 +59,17 @@ nav{display:flex;gap:8px;overflow-x:auto;padding-bottom:18px;scrollbar-width:non
 nav button{padding:0 16px;border:1px solid var(--line);background:var(--card);-webkit-backdrop-filter:var(--glass);backdrop-filter:var(--glass);font-weight:600;font-size:15px;flex:none}
 nav button[aria-pressed=true]{background:var(--acc);color:#fff;border-color:var(--acc);box-shadow:0 4px 16px rgb(255 79 163/.4)}
 </style>
+<script>
+/* iOS 26.1+: Home-Bildschirm-Apps liefern safe-area oben/unten oft 0, obwohl der Inhalt hinter Statusleiste und Home-Balken liegt. */
+(function(){try{
+  var p=document.createElement('div');p.style.cssText='position:fixed;top:0;left:0;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom);visibility:hidden;pointer-events:none';
+  document.body.appendChild(p);var cs=getComputedStyle(p),t=parseFloat(cs.paddingTop)||0,b=parseFloat(cs.paddingBottom)||0;p.remove();
+  var sa=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
+  var full=Math.abs(window.innerHeight-screen.height)<2||Math.abs(window.innerHeight-screen.width)<2;
+  if(sa&&full){var notch=screen.height>=812;if(t<20)t=notch?(screen.height>=852?59:47):20;if(b<10&&notch)b=34}
+  var r=document.documentElement.style;r.setProperty('--sat',t+'px');r.setProperty('--sab',b+'px');
+}catch(e){}})();
+</script>
 <div id="app">
 <header class="wrap">
   <h1>My WRLD</h1>
@@ -117,7 +128,7 @@ ul{list-style:none;margin:0;padding:0}
 </div>
 
 <style>
-.mini{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));background:rgb(20 16 22/.6);-webkit-backdrop-filter:var(--glass);backdrop-filter:var(--glass);border:1px solid var(--line);border-radius:16px;padding:6px 6px 6px 8px;display:grid;grid-template-columns:44px minmax(0,1fr) auto auto;gap:10px;align-items:center;box-shadow:inset 0 1px 0 rgb(255 255 255/.14),0 10px 30px rgb(0 0 0/.5);max-width:1084px;margin:auto;overflow:hidden}
+.mini{position:fixed;left:8px;right:8px;bottom:calc(8px + var(--sab,env(safe-area-inset-bottom)));background:rgb(20 16 22/.6);-webkit-backdrop-filter:var(--glass);backdrop-filter:var(--glass);border:1px solid var(--line);border-radius:16px;padding:6px 6px 6px 8px;display:grid;grid-template-columns:44px minmax(0,1fr) auto auto;gap:10px;align-items:center;box-shadow:inset 0 1px 0 rgb(255 255 255/.14),0 10px 30px rgb(0 0 0/.5);max-width:1084px;margin:auto;overflow:hidden}
 .mini .th{width:44px;height:44px}
 .mini .meta{cursor:pointer}
 .mini .nm{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -133,7 +144,7 @@ ul{list-style:none;margin:0;padding:0}
 </div>
 
 <style>
-.full{position:fixed;inset:0;z-index:20;background:radial-gradient(70vmax 60vmax at 50% 10%,rgb(255 79 163/.35),transparent 70%),rgb(7 6 9/.92);-webkit-backdrop-filter:blur(30px);backdrop-filter:blur(30px);overflow-y:auto;padding:calc(10px + env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom))}
+.full{position:fixed;inset:0;z-index:20;background:radial-gradient(70vmax 60vmax at 50% 10%,rgb(255 79 163/.35),transparent 70%),rgb(7 6 9/.92);-webkit-backdrop-filter:blur(30px);backdrop-filter:blur(30px);overflow-y:auto;padding:calc(10px + var(--sat,env(safe-area-inset-top))) 20px calc(24px + var(--sab,env(safe-area-inset-bottom)))}
 .full .in{max-width:440px;margin:auto;display:grid;gap:14px}
 .fbar{display:flex;align-items:center;justify-content:space-between;text-align:center;font-size:13px}
 .fbar b{display:block;font-size:14px}
@@ -170,7 +181,7 @@ input[type=range]{accent-color:var(--acc);height:28px;padding:0;border:0;backgro
 
 <style>
 .sheet{position:fixed;inset:0;z-index:30;background:rgb(0 0 0/.5);display:flex;align-items:flex-end;justify-content:center}
-.sheet .panel{background:rgb(22 18 25/.78);-webkit-backdrop-filter:var(--glass);backdrop-filter:var(--glass);border:1px solid var(--line);box-shadow:inset 0 1px 0 rgb(255 255 255/.12);width:100%;max-width:520px;max-height:85vh;overflow-y:auto;border-radius:20px 20px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
+.sheet .panel{background:rgb(22 18 25/.78);-webkit-backdrop-filter:var(--glass);backdrop-filter:var(--glass);border:1px solid var(--line);box-shadow:inset 0 1px 0 rgb(255 255 255/.12);width:100%;max-width:520px;max-height:85vh;overflow-y:auto;border-radius:20px 20px 0 0;padding:18px 16px calc(18px + var(--sab,env(safe-area-inset-bottom)))}
 @media(min-width:700px){.sheet{align-items:center}.sheet .panel{border-radius:20px}}
 .panel h3{font-size:22px;margin:0 0 14px}
 .sh-h{display:flex;gap:12px;align-items:center;margin-bottom:8px;padding-bottom:12px;border-bottom:1px solid var(--line)}
@@ -316,7 +327,7 @@ function render(){
   ({albums:vAlbums,album:vAlbum,playlists:vPlaylists,playlist:vPlaylist,songs:vSongs,favs:vFavs})[view.t](m);
   updateNow();
 }
-const noteHTML='<p class="note">Deine Songs werden nur in diesem Browser auf diesem Gerät gespeichert und nirgendwo hochgeladen. · Version 4</p>';
+const noteHTML='<p class="note">Deine Songs werden nur in diesem Browser auf diesem Gerät gespeichert und nirgendwo hochgeladen. · Version 5</p>';
 const albumBtn=()=>`<button class="pill ghost" data-act="newalbum">${ico('plus')}Neues Album</button>`;
 function rows(list,o={}){
   listIds=list.map(s=>s.id);
