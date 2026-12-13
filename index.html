@@ -16,7 +16,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
 :root,:root[data-theme]{color-scheme:dark;--bg:#070609;--card:rgb(255 255 255/.06);--solid:#141117;--ink:#f6f1f5;--mute:#a99caa;--line:rgb(255 255 255/.11);--acc:#ff4fa3;--acc2:#ffa6d2;--glass:blur(22px) saturate(170%)}
-.lights{position:fixed;top:0;left:0;right:0;height:max(100%,100lvh);z-index:-1;overflow:hidden;background:var(--bg);pointer-events:none}
+.lights{position:fixed;top:0;left:0;right:0;height:max(100%,var(--scrh,100lvh));z-index:-1;overflow:hidden;background:var(--bg);pointer-events:none}
 .lights i{position:absolute;width:70vmax;height:70vmax;border-radius:50%;opacity:.5;will-change:transform;background:radial-gradient(circle,var(--c) 0%,transparent 62%)}
 .lights i:nth-child(1){--c:#ff4fa3;left:-25vmax;top:-30vmax;animation:l1 24s ease-in-out infinite alternate}
 .lights i:nth-child(2){--c:#e01ccf;right:-30vmax;top:10vh;animation:l2 30s ease-in-out infinite alternate}
@@ -33,7 +33,7 @@ html{background:#1a0b22;overscroll-behavior:none;-webkit-text-size-adjust:100%;t
 html,body{height:100%}
 body{touch-action:pan-x pan-y;overscroll-behavior:none}
 body{margin:0;background:transparent;color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow:hidden;height:100%;position:fixed;inset:0}
-#app{position:fixed;inset:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-bottom:calc(120px + var(--sab,env(safe-area-inset-bottom)))}
+#app{position:fixed;inset:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-bottom:calc(170px + var(--sab,env(safe-area-inset-bottom)))}
 h1,h2,h3{font-family:Archivo,Inter,sans-serif;font-weight:800;line-height:1.05}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-width:44px;min-height:44px;border-radius:999px}
 input{font:16px Inter,sans-serif;color:var(--ink);background:rgb(255 255 255/.07);border:1px solid var(--line);border-radius:12px;padding:10px 14px;min-height:44px;width:100%}
@@ -55,9 +55,6 @@ header h1{font-size:30px;margin:0;flex:1}
 .pill svg{width:20px;height:20px}
 .pill.ghost{background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:inset 0 1px 0 rgb(255 255 255/.12);-webkit-backdrop-filter:var(--glass);backdrop-filter:var(--glass)}
 .hid{position:absolute;opacity:0;width:1px;height:1px}
-nav.wrap{display:flex;gap:8px;overflow-x:auto;padding-top:4px;padding-bottom:20px;scrollbar-width:none}
-nav button{padding:0 16px;border:1px solid var(--line);background:var(--card);-webkit-backdrop-filter:var(--glass);backdrop-filter:var(--glass);font-weight:600;font-size:15px;flex:none}
-nav button[aria-pressed=true]{background:var(--acc);color:#fff;border-color:var(--acc);box-shadow:0 4px 16px rgb(255 79 163/.4)}
 </style>
 <script>
 /* iOS 26.1+: Home-Bildschirm-Apps liefern safe-area oben/unten oft 0, obwohl der Inhalt hinter Statusleiste und Home-Balken liegt. */
@@ -66,9 +63,9 @@ nav button[aria-pressed=true]{background:var(--acc);color:#fff;border-color:var(
   document.body.appendChild(p);var cs=getComputedStyle(p),t=parseFloat(cs.paddingTop)||0,b=parseFloat(cs.paddingBottom)||0;p.remove();
   var sa=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
   var full=Math.abs(window.innerHeight-screen.height)<2||Math.abs(window.innerHeight-screen.width)<2;
-  var gap=screen.height-window.innerHeight;if(sa&&!full&&t<20&&gap>20&&gap<80){t=gap}
+  var gap=screen.height-window.innerHeight;var u=0;if(sa&&!full&&t<20&&gap>20&&gap<80){t=gap;u=gap}
   if(sa&&full){var notch=screen.height>=812;if(t<20)t=notch?(screen.height>=852?59:47):20;if(b<10&&notch)b=34}
-  var r=document.documentElement.style;r.setProperty('--sat',t+'px');r.setProperty('--sab',b+'px');
+  var r=document.documentElement.style;r.setProperty('--sat',t+'px');r.setProperty('--sab',b+'px');r.setProperty('--under',u+'px');r.setProperty('--scrh',screen.height+'px');
 }catch(e){}})();
 </script>
 <div id="app">
@@ -77,12 +74,6 @@ nav button[aria-pressed=true]{background:var(--acc);color:#fff;border-color:var(
   <label class="pill" for="file" tabindex="0" id="addLbl"><svg viewBox="0 0 24 24"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/></svg>Songs</label>
   <input id="file" class="hid" type="file" multiple accept="audio/*,.mp3,.m4a,.aac,.wav,.flac,.aif,.aiff,.ogg">
 </header>
-<nav class="wrap" id="tabs">
-  <button data-tab="albums" aria-pressed="true">Alben</button>
-  <button data-tab="playlists" aria-pressed="false">Playlists</button>
-  <button data-tab="songs" aria-pressed="false">Songs</button>
-  <button data-tab="favs" aria-pressed="false">Favoriten</button>
-</nav>
 
 <style>
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:18px 14px;margin-top:6px}
@@ -129,13 +120,26 @@ ul{list-style:none;margin:0;padding:0}
 </div>
 
 <style>
-.mini{position:fixed;left:8px;right:8px;bottom:calc(8px + var(--sab,env(safe-area-inset-bottom)));background:rgb(20 16 22/.6);-webkit-backdrop-filter:var(--glass);backdrop-filter:var(--glass);border:1px solid var(--line);border-radius:16px;padding:6px 6px 6px 8px;display:grid;grid-template-columns:44px minmax(0,1fr) auto auto;gap:10px;align-items:center;box-shadow:inset 0 1px 0 rgb(255 255 255/.14),0 10px 30px rgb(0 0 0/.5);max-width:1084px;margin:auto;overflow:hidden}
+.mini{position:fixed;left:8px;right:8px;bottom:calc(78px + var(--sab,env(safe-area-inset-bottom)));z-index:11;background:rgb(20 16 22/.6);-webkit-backdrop-filter:var(--glass);backdrop-filter:var(--glass);border:1px solid var(--line);border-radius:16px;padding:6px 6px 6px 8px;display:grid;grid-template-columns:44px minmax(0,1fr) auto auto;gap:10px;align-items:center;box-shadow:inset 0 1px 0 rgb(255 255 255/.14),0 10px 30px rgb(0 0 0/.5);max-width:1084px;margin:auto;overflow:hidden}
 .mini .th{width:44px;height:44px}
 .mini .meta{cursor:pointer}
 .mini .nm{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mini .prog{position:absolute;bottom:0;left:0;height:3px;background:var(--acc);width:0}
 .mini button svg{margin:auto}
 </style>
+<style>
+.tabbar{position:fixed;left:0;right:0;bottom:calc(-1*var(--under,0px));z-index:10;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:8px max(8px,env(safe-area-inset-left)) calc(6px + var(--under,0px) + var(--sab,env(safe-area-inset-bottom)));background:rgb(14 10 18/.6);-webkit-backdrop-filter:var(--glass);backdrop-filter:var(--glass);border-top:1px solid var(--line);box-shadow:inset 0 1px 0 rgb(255 255 255/.1)}
+.tabbar button{display:flex;flex-direction:column;align-items:center;gap:3px;color:#fff;opacity:.5;font-size:11px;font-weight:600;border-radius:12px;padding:4px 0;min-height:52px;transition:opacity .2s}
+.tabbar button[aria-pressed=true]{opacity:1}
+.tabbar button[aria-pressed=true] svg{filter:drop-shadow(0 0 8px rgb(255 79 163/.95))}
+.tabbar svg{width:26px;height:26px;margin:0 auto}
+</style>
+<nav class="tabbar" id="tabs" aria-label="Bereiche">
+  <button data-tab="albums" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20m0 14.5a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9m0-5.5a1 1 0 1 0 0 2 1 1 0 0 0 0-2"/></svg>Alben</button>
+  <button data-tab="playlists" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 6h12v2H3zm0 5h12v2H3zm0 5h8v2H3zm14-1v-4h2v4h4v2h-4v4h-2v-4h-4v-2z"/></svg>Playlists</button>
+  <button data-tab="songs" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 3v10.6A4 4 0 1 0 14 17V7h4V3z"/></svg>Songs</button>
+  <button data-tab="favs" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 21 10.6 19.7C5.4 15 2 11.9 2 8.1 2 5 4.4 2.6 7.5 2.6c1.7 0 3.4.8 4.5 2.1 1.1-1.3 2.8-2.1 4.5-2.1C19.6 2.6 22 5 22 8.1c0 3.8-3.4 6.9-8.6 11.6z"/></svg>Favoriten</button>
+</nav>
 <div class="mini" id="mini" hidden>
   <div class="th" id="mTh"></div>
   <div class="meta" id="mMeta"><div class="nm" id="mT"></div><div class="sub" id="mA"></div></div>
@@ -196,7 +200,7 @@ input[type=range]{accent-color:var(--acc);height:28px;padding:0;border:0;backgro
 .btn.sec{background:none;color:var(--ink);border:1px solid var(--line)}
 .btns{display:flex;gap:10px;justify-content:flex-end;margin-top:8px}
 .filelbl{display:flex;align-items:center;gap:10px;border:1px dashed var(--line);border-radius:12px;padding:10px 14px;cursor:pointer;color:var(--ink);min-height:44px}
-#toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:rgb(255 79 163/.9);color:#fff;-webkit-backdrop-filter:var(--glass);backdrop-filter:var(--glass);padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .3s;pointer-events:none;max-width:90vw;z-index:40}
+#toast{position:fixed;left:50%;bottom:calc(150px + var(--sab,env(safe-area-inset-bottom)));transform:translateX(-50%);background:rgb(255 79 163/.9);color:#fff;-webkit-backdrop-filter:var(--glass);backdrop-filter:var(--glass);padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .3s;pointer-events:none;max-width:90vw;z-index:40}
 #toast.show{opacity:1}
 </style>
 <div class="sheet" id="sheet" hidden><div class="panel" id="sheetBody" role="dialog" aria-modal="true"></div></div>
@@ -328,7 +332,7 @@ function render(){
   ({albums:vAlbums,album:vAlbum,playlists:vPlaylists,playlist:vPlaylist,songs:vSongs,favs:vFavs})[view.t](m);
   updateNow();
 }
-const noteHTML='<p class="note">Deine Songs werden nur in diesem Browser auf diesem Gerät gespeichert und nirgendwo hochgeladen. · Version 7</p>';
+const noteHTML='<p class="note">Deine Songs werden nur in diesem Browser auf diesem Gerät gespeichert und nirgendwo hochgeladen. · Version 8</p>';
 const albumBtn=()=>`<button class="pill ghost" data-act="newalbum">${ico('plus')}Neues Album</button>`;
 function rows(list,o={}){
   listIds=list.map(s=>s.id);
